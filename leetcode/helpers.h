@@ -19,9 +19,9 @@ std::ostream& operator<< (std::ostream& out, const std::vector<T>& v)
 
 // https://stackoverflow.com/a/16956609/198348
 template<typename T, typename U>
-std::ostream& operator<<(std::ostream& o, const std::pair<T,U>& p)
+std::ostream& operator<< (std::ostream& out, const std::pair<T,U>& p)
 {
-  return o << "{" << p.first << ", " << p.second << "}";
+    return out << "{" << p.first << ", " << p.second << "}";
 }
 
 // TODO ListNode helpers, see helpers2.py for reference
@@ -36,7 +36,6 @@ struct ListNode
 };
 
 // TODO TreeNode helpers
-
 static std::ostream& operator<< (std::ostream& out, const ListNode *l)
 {
     out << "{";
@@ -52,11 +51,11 @@ static std::ostream& operator<< (std::ostream& out, const ListNode *l)
 
 // converting from a reference to a pointer to do comparisons doesn't seem ideal
 // is there a better approach considering that the Leetcode ListNode definition is not modifiable?
-static bool operator==(ListNode &lhs, ListNode &rhs)
+static bool operator== (ListNode &lhs, ListNode &rhs)
 {
     const ListNode *l = &lhs;
     const ListNode *r = &rhs;
-    while (l != nullptr and r != nullptr){
+    while (l != nullptr && r != nullptr){
         if (lhs.val != rhs.val)
             return false;
         l = l->next;
@@ -64,7 +63,7 @@ static bool operator==(ListNode &lhs, ListNode &rhs)
     }
     return l == r;
 }
-static bool operator!=(ListNode &lhs, ListNode &rhs) { return !(lhs == rhs); }
+static bool operator!= (ListNode &lhs, ListNode &rhs) { return !(lhs == rhs); }
 
 // is this a situation to use unique_ptr?
 // should I investigate constraints and concepts... https://en.cppreference.com/w/cpp/language/constraints
