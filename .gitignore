@@ -4,3 +4,6 @@
 *.obj
 a.out
 .vscode/
+.clj-kondo/
+.lsp/
+.nrepl-port
