@@ -1,10 +1,10 @@
 (ns helper)
 
-(defn spy
+(defn ^:export spy
   ([label x]   (println label x) x)
   ([label f x] (println label (f x)) x))
 
-(defmacro assert-expr [[op actual expected :as form]]
+(defmacro ^:export assert-expr [[op actual expected :as form]]
   `(let [act# ~actual
          exp# ~expected]
      (assert (~op act# exp#)

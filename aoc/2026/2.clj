@@ -1,5 +1,5 @@
 (require '[clojure.string :as str]
-         '[helper :refer [spy assert-expr]])
+         '[helper :as h :refer [assert-expr]])
 
 (def ^:const colors "roygbv")
 
@@ -43,8 +43,8 @@
                                     ;; use the first row in the table as a reference
                                     ;; rvbgyo should be the sort order
                                     (sort-by #(get-in table [0 %]) >)
-                                    #_(spy "as values: ")
-                                    #_(spy "as colors: " #(str/join (map idx->color %)))
+                                    #_(h/spy "as values: ")
+                                    #_(h/spy "as colors: " #(str/join (map idx->color %)))
                                     travel-distance)]
 
      #_(println "string" (str/join (map idx->color indices))
