@@ -1,10 +1,7 @@
-(require '[clojure.string :as str])
+(require '[clojure.string :as str]
+         '[helper :refer [spy assert-expr]])
 
 (def ^:const colors "roygbv")
-
-(defn spy
-  ([label x]   (println label x) x)
-  ([label f x] (println label (f x)) x))
 
 (defn frequencies' [items]
   (reduce (fn [counts item]
@@ -64,13 +61,6 @@
         part1 (travel-distance indices)
         part2 (max-distance indices)]
     [part1 part2]))
-
-(defmacro assert-expr [[op actual expected :as form]]
-  `(let [act# ~actual
-         exp# ~expected]
-     (assert (~op act# exp#)
-             (str "Failed " '~form ": got " (pr-str act#) ", expected " (pr-str exp#)))
-     act#))
 
 (assert-expr (= (first (soln "obbvb")) 16))
 (assert-expr (= (first (soln "roygbv")) 11))
