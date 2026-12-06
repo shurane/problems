@@ -9,6 +9,10 @@
 (defn rot-cw [[y x]]
   [(- x) y])
 
+;; apparently much faster than (mapv + coll1 coll2 ... collN)
+(defn pt+ [[y1 x1] [y2 x2]] [(+ y1 y2) (+ x1 x2)])
+(defn pt- [[y1 x1] [y2 x2]] [(- y1 y2) (- x1 x2)])
+
 (defn soln [input]
   (let [grid (parse-grid input)
         n (count grid)
@@ -32,16 +36,17 @@
                             p2 remaining
                             ;; initial direction vector from the delta of p2 and p1
                             ;; rotate d1 around perimeter: p3 = p2 + d2 and p4 = p3 + d3
-                            :let [[dy dx :as d1] (mapv - p2 p1)]
+                            :let [[dy dx :as d1] (pt- p2 p1)]
                             ;; don't visit same square multiple times
                             ;; we only care about when dy > 0 and dx <= 0
                             ;; means direction is down and maybe to the left (↓ or ↙)
                             :when (and (> dy 0) (<= dx 0))
                             :let [d2 (rot-cw d1)
-                                  d3 (rot-cw d2)
-                                  p3 (mapv + p2 d2)
-                                  p4 (mapv + p3 d3)]
-                            :when (every? tree? [p3 p4])]
+                                  p3 (pt+ p2 d2)]
+                            :when (tree? p3)
+                            :let [d3 (rot-cw d2)
+                                  p4 (pt+ p3 d3)]
+                            :when (tree? p4)]
                         (->> [p1 p2 p3 p4]
                              (h/spy "corners:")))]
     [(count part1-squares) (count part2-squares)]))
