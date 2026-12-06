@@ -1,3 +1,10 @@
 {:paths ["lib"]
- :aliases {:nrepl {:extra-deps {nrepl/nrepl {:mvn/version "1.8.0"}}
-                   :main-opts ["-m" "nrepl.cmdline"]}}}
+ :aliases
+ {:repl   {:extra-deps {io.github.clojure/clojure-cli.repl-server {:mvn/version "0.2.3"}}
+           :main-opts  ["-m" "clojure-cli.repl.server" "repl"]}
+  :serve  {:extra-deps {io.github.clojure/clojure-cli.repl-server {:mvn/version "0.2.3"}}
+           :main-opts  ["-m" "clojure-cli.repl.server"]}
+  :attach {:replace-paths []
+           :replace-deps  {io.github.clojure/clojure-cli.repl-client {:mvn/version "0.2.3"}}
+           :jvm-opts      ["--enable-native-access=ALL-UNNAMED"]
+           :main-opts     ["-m" "clojure-cli.repl.client"]}}}

@@ -1,8 +1,10 @@
 Commands
 
 ```bash
-clj -M:nrepl
+clojure -M:repl
 
 vim {\d}.clj
-,lv (split output pane to the right) -> ,eb (evaluate buffer)
+,lv (split output pane to the right)
+,eb (evaluate buffer)
+,enb (evaluate "new, i.e. clear" buffer)
 ```
