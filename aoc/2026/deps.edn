@@ -1,9 +1,11 @@
 {:paths ["lib"]
  :aliases
- {:repl   {:extra-deps {io.github.clojure/clojure-cli.repl-server {:mvn/version "0.2.3"}}
-           :main-opts  ["-m" "clojure-cli.repl.server" "repl"]}
-  :serve  {:extra-deps {io.github.clojure/clojure-cli.repl-server {:mvn/version "0.2.3"}}
-           :main-opts  ["-m" "clojure-cli.repl.server"]}
+ {:repl   {:extra-deps {io.github.clojure/clojure-cli.repl-server {:mvn/version "0.2.3"}
+                        cider/cider-nrepl {:mvn/version "0.64.1"}}
+           :main-opts  ["-m" "clojure-cli.repl.server" "repl" "cider.nrepl/cider-middleware"]}
+  :serve  {:extra-deps {io.github.clojure/clojure-cli.repl-server {:mvn/version "0.2.3"}
+                        cider/cider-nrepl {:mvn/version "0.64.1"}}
+           :main-opts  ["-m" "clojure-cli.repl.server" "cider.nrepl/cider-middleware"]}
   :attach {:replace-paths []
            :replace-deps  {io.github.clojure/clojure-cli.repl-client {:mvn/version "0.2.3"}}
            :jvm-opts      ["--enable-native-access=ALL-UNNAMED"]
