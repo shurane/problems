@@ -16,7 +16,7 @@
 (defn soln [input]
   (let [grid (parse-grid input)
         n (count grid)
-        has-tree (boolean-array (* n n))
+        ^booleans has-tree (boolean-array (* n n))
         ;; row-by-row scan sorts by y increasing, then x increasing
         trees (vec (for [y (range n) x (range n)
                          :when (= (get-in grid [y x]) \#)]
