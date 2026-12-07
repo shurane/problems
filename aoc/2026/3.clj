@@ -16,12 +16,17 @@
 (defn soln [input]
   (let [grid (parse-grid input)
         n (count grid)
+        has-tree (boolean-array (* n n))
         ;; row-by-row scan sorts by y increasing, then x increasing
         trees (vec (for [y (range n) x (range n)
                          :when (= (get-in grid [y x]) \#)]
                      (->> [y x]
+                          (#(do (aset has-tree (+ (* y n) x) true) %))
                           #_(h/spy "tree: "))))
-        tree? (set trees)
+        tree? (fn [[y x]]
+                (and (< -1 y n)
+                     (< -1 x n)
+                     (aget has-tree (+ (* y n) x))))
         ;; optimization would be to project from existing 2 points to the other 2
         ;; so you don't enumerate the whole matrix
         part1-squares (for [[y x] trees
