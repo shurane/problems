@@ -6,13 +6,6 @@
        str/split-lines
        (mapv str/trim)))
 
-(defn rot-cw [[y x]]
-  [(- x) y])
-
-;; apparently much faster than (mapv + coll1 coll2 ... collN)
-(defn pt+ [[y1 x1] [y2 x2]] [(+ y1 y2) (+ x1 x2)])
-(defn pt- [[y1 x1] [y2 x2]] [(- y1 y2) (- x1 x2)])
-
 (defn soln [input]
   (let [grid (parse-grid input)
         n (count grid)
@@ -23,36 +16,44 @@
                      (->> [y x]
                           (#(do (aset has-tree (+ (* y n) x) true) %))
                           #_(h/spy "tree: "))))
-        tree? (fn [[y x]]
+        tree? (fn [y x]
                 (and (< -1 y n)
                      (< -1 x n)
                      (aget has-tree (+ (* y n) x))))
         ;; optimization would be to project from existing 2 points to the other 2
         ;; so you don't enumerate the whole matrix
-        part1-squares (for [[y x] trees
-                            d (range 1 (- n (max y x)))
-                            :let [y2 (+ y d)
-                                  x2 (+ x d)]
-                            :when (every? tree? [[y2 x] [y x2] [y2 x2]])]
-                        (->> [[y x] [y2 x2]]
+        part1-squares (for [[y1 x1] trees
+                            d (range 1 (- n (max y1 x1)))
+                            :let [y2 (+ y1 d)
+                                  x2 (+ x1 d)]
+                            :when (and (tree? y2 x1)
+                                       (tree? y1 x2)
+                                       (tree? y2 x2))]
+                        (->> [[y1 x1] [y2 x2]]
                              #_(h/spy "square: ")))
 
-        part2-squares (for [[p1 & remaining] (take-while seq (iterate rest trees))
-                            p2 remaining
+        part2-squares (for [[[y1 x1 :as p1] & remaining] (take-while seq (iterate rest trees))
+                            [y2 x2 :as p2] remaining
                             ;; initial direction vector from the delta of p2 and p1
                             ;; rotate d1 around perimeter: p3 = p2 + d2 and p4 = p3 + d3
-                            :let [[dy dx :as d1] (pt- p2 p1)]
+                            :let [d1y (- y2 y1)
+                                  d1x (- x2 x1)]
                             ;; don't visit same square multiple times
                             ;; we only care about when dy > 0 and dx <= 0
                             ;; means direction is down and maybe to the left (↓ or ↙)
-                            :when (and (> dy 0) (<= dx 0))
-                            :let [d2 (rot-cw d1)
-                                  p3 (pt+ p2 d2)]
-                            :when (tree? p3)
-                            :let [d3 (rot-cw d2)
-                                  p4 (pt+ p3 d3)]
-                            :when (tree? p4)]
-                        (->> [p1 p2 p3 p4]
+                            :when (and (> d1y 0) (<= d1x 0))
+                            ;; rotate clockwise 90° [dy dx] -> [-dx dy]
+                            :let [d2y (- d1x)
+                                  d2x (+ d1y)
+                                  y3 (+ y2 d2y)
+                                  x3 (+ x2 d2x)]
+                            :when (tree? y3 x3)
+                            :let [d3y (- d2x)
+                                  d3x (+ d2y)
+                                  y4 (+ y3 d3y)
+                                  x4 (+ x3 d3x)]
+                            :when (tree? y4 x4)]
+                        (->> [p1 p2 [y3 x3] [y4 x4]]
                              (h/spy "corners:")))]
     [(count part1-squares) (count part2-squares)]))
 
