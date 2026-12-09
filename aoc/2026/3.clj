@@ -31,9 +31,11 @@
                                        (tree? y2 x2))]
                         (->> [[y1 x1] [y2 x2]]
                              #_(h/spy "square: ")))
-
-        part2-squares (for [[[y1 x1 :as p1] & remaining] (take-while seq (iterate rest trees))
-                            [y2 x2 :as p2] remaining
+        m (count trees)
+        part2-squares (for [i (range m)
+                            :let [[y1 x1 :as p1] (trees i)]
+                            j (range (inc i) m)
+                            :let [[y2 x2 :as p2] (trees j)]
                             ;; initial direction vector from the delta of p2 and p1
                             ;; rotate d1 around perimeter: p3 = p2 + d2 and p4 = p3 + d3
                             :let [d1y (- y2 y1)
