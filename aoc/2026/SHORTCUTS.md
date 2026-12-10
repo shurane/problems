@@ -21,6 +21,7 @@
 - `,lR` -> Hard-reset & close Conjure log
 - `,lq` -> Close open Conjure log windows
 - `,K` -> Lookup docstring in live REPL (prints to Conjure log)
+- `:cdoc <fn>` -> Open & focus Clojure doc in Conjure log split (with `<Tab>` completion)
 - `,vs` -> View source of function under cursor in Conjure log
 - `,ve` -> View full stacktrace of last exception in Conjure log
 - `,x1` -> `macroexpand-1` form under cursor
@@ -59,4 +60,5 @@
 - `,=` -> Format buffer (`cljfmt`)
 - `,cc` / `,cu` -> Comment / uncomment line or visual selection (`;;`)
 - `,xx` / `,xX` -> Toggle Trouble workspace / buffer diagnostics
+- `,td` -> Toggle inline diagnostic virtual text
 - `[d` / `]d` -> Jump to previous / next diagnostic
