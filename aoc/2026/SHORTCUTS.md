@@ -27,7 +27,9 @@
 - `,x1` -> `macroexpand-1` form under cursor
 - `,xr` -> `macroexpand` form under cursor
 
-## Paredit: Slurp, Barf, Drag & Unwrap (`nvim-paredit`)
+## Paredit & Parinfer: Slurp, Barf, Drag & Auto-Parens
+- `<Tab>` / `<S-Tab>` -> (Insert mode, Parinfer) Indent / un-indent line and move trailing `)` parens to match
+- `,tp` -> Toggle Parinfer on/off in current buffer
 - `>)` -> Slurp right: pull next item inside `)` — `(a) b` -> `(a b)`
 - `<)` -> Barf right: push last item outside `)` — `(a b)` -> `(a) b`
 - `<(` -> Slurp left: pull previous item inside `(` — `a (b)` -> `(a b)`
