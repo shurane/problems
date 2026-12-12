@@ -3,32 +3,31 @@
 
 (defn valid-period? [line k]
   (boolean
-    (reduce
-      (fn [lookup [slot ch]]
+   (reduce
+    (fn [lookup [slot ch]]
         ;; this is kind of like union find
         ;; if/elif/else statements
-        (cond
+      (cond
           ;; wildcard, just continue
-          (= ch \?) lookup
+        (= ch \?) lookup
           ;; character matches the slot
-          (= (get lookup slot) ch) lookup
+        (= (get lookup slot) ch) lookup
           ;; nothing in the slot, fill it with character
-          (nil? (get lookup slot)) (assoc lookup slot ch)
+        (nil? (get lookup slot)) (assoc lookup slot ch)
           ;; doesn't match, return early. reduced is very neat
-          :else (reduced nil)))
-      {}
-      (map vector (cycle (range k)) line))))
+        :else (reduced nil)))
+    {}
+    (map vector (cycle (range k)) line))))
 
 (assert (valid-period? "ab?ab?", 3))
 (assert (not (valid-period? "ab?ab?", 2)))
-
 
 (defn soln [line]
   #_(println "length: " (count line))
   (let [n (count line)
         ;; grab all windows starting from 0
         periods (for [k (range 1 (+ n 1))
-                  :when (valid-period? line k)]
+                      :when (valid-period? line k)]
                   k)]
     (first periods)))
 
@@ -49,4 +48,4 @@
                str/trim
                soln)))
 
-(soln (str/join(str/split-lines (slurp "4.in"))))
+(soln (str/join (str/split-lines (slurp "4.in"))))
