@@ -27,6 +27,6 @@
      (assert (~op act# exp#)
              (let [width# (terminal-width)]
                (str "Failed expression:\n" (with-out-str (puget/cprint '~form {:width width#}))
-                    ": got\n" (with-out-str (puget/cprint act# {:width width#}))
+                    "got\n" (with-out-str (puget/cprint act# {:width width#}))
                     "expected\n" (with-out-str (puget/cprint exp# {:width width#})))))
      act#))
