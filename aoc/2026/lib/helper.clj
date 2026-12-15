@@ -1,4 +1,6 @@
-(ns helper)
+(ns helper
+  (:require [clojure.java.shell :as shell]
+            [puget.printer :as puget]))
 
 (def ^:dynamic *spy* true)
 
@@ -10,9 +12,21 @@
 (defmacro ^:export without-spy [& body]
   `(binding [*spy* false] ~@body))
 
+(defn terminal-width []
+  (or (try
+        (let [{:keys [exit out]} (shell/sh "sh" "-c" "stty size < /dev/tty")]
+          (when (zero? exit)
+            (some-> (second (re-seq #"\d+" out)) parse-long)))
+        (catch Exception _ nil))
+      (some-> (System/getenv "COLUMNS") parse-long)
+      80))
+
 (defmacro ^:export assert-expr [[op actual expected :as form]]
   `(let [act# ~actual
          exp# ~expected]
      (assert (~op act# exp#)
-             (str "Failed " '~form ": got " (pr-str act#) ", expected " (pr-str exp#)))
+             (let [width# (terminal-width)]
+               (str "Failed expression:\n" (with-out-str (puget/cprint '~form {:width width#}))
+                    ": got\n" (with-out-str (puget/cprint act# {:width width#}))
+                    "expected\n" (with-out-str (puget/cprint exp# {:width width#})))))
      act#))
