@@ -10,39 +10,34 @@
     #"oct" [:oct]
     #"bksp" [:bksp]))
 
-;; octal-digits and replace-digits are so jank...
-;; there's definitely a better way to write these
-;; can share the digit grabbing behavior for both in a common function
+(defn digits-in-base
+  ([x] (digits-in-base x 10))
+  ([x base]
+   (if (zero? x)
+    [0]
+    (loop [x x digits []]
+      (if (zero? x)
+        (rseq digits)
+        (recur (quot x base)
+               (conj digits (mod x base))))))))
+
 (defn octal-digits ^long [^long x]
-  (let [digits (loop [x x acc []]
-                 (if (zero? x)
-                   acc
-                   (recur
-                    (quot x 8)
-                    (conj acc (mod x 8)))))
-        result (->> digits
-                    reverse
-                    (reduce (fn [acc x] (+ (* 10 acc) x)) 0))]
-      result))
+  (reduce (fn [acc digit]
+           (+ (* 10 acc) digit))
+          0
+          (digits-in-base x 8)))
 
 (defn replace-digits ^long [^long x ^long a ^long b]
-  (let [digits (loop [x x acc []]
-                 (if (zero? x)
-                   acc
-                   (recur
-                    (quot x 10)
-                    (conj acc
-                      (if
-                        (= (mod x 10) a)
-                        b
-                        (mod x 10))))))
-        result (->> digits
-                    reverse
-                    (reduce (fn [acc x] (+ (* 10 acc) x)) 0))]
-      result))
+  (reduce (fn [acc digit]
+            (+ (* 10 acc) (if (= digit a) b digit)))
+          0
+          (digits-in-base x)))
 
+(assert-expr (= (digits-in-base 123) [1 2 3]))
+(assert-expr (= (digits-in-base 123 8) [1 7 3]))
 (assert-expr (= (octal-digits 123) 173))
 (assert-expr (= (octal-digits 173) 255))
+(assert-expr (= (replace-digits 0 0 4) 4))
 (assert-expr (= (replace-digits 123 2 9) 193))
 (assert-expr (= (replace-digits 123 1 9) 923))
 
@@ -84,27 +79,27 @@
 (defn generate-combinations [values k]
   (extend-combinations values k []))
 
-(assert-expr (= (frequencies
-                  (generate-combinations [1 2] 2))
-                (frequencies
-                  [[]
-                   [1]
-                   [2]
-                   [1 1]
-                   [1 2]
-                   [2 1]
-                   [2 2]])))
+(assert-expr
+  (= (frequencies (generate-combinations [1 2] 2))
+     (frequencies
+       [[]
+        [1]
+        [2]
+        [1 1]
+        [1 2]
+        [2 1]
+        [2 2]])))
 
 (defn calculate ^long [^long value ops k]
   (let [op-seqs (generate-combinations ops k)
         values (map #(apply-ops value %) op-seqs)
         uniques (distinct values)
-        uniques-count (count uniques)]
-    uniques-count))
+        uniques-sum (reduce + uniques)]
+    uniques-sum))
 
 (assert-expr
   (= (calculate 0 [[:insert 1] [:multiply 2]] 2)
-     4))
+     (reduce + [0 1 11 2])))
 
 (defn soln [line]
   (let [ops (->> line
@@ -114,9 +109,8 @@
                  (map #(str/replace % #"^\[|\]$" ""))
                  (map parse-op))
                  ;; (h/spy "result: "))
-        possible-values (calculate 0 ops 3)]
-    possible-values))
+        reachable-sum (calculate 0 ops 3)]
+    reachable-sum))
 
 (soln "[9] [*9] [/2] [1->9] [oct] [bksp]")
-
 (soln (slurp "5.in"))
