@@ -38,7 +38,8 @@
   (reduce
     (fn [graph [src dest]]
         (-> graph
-             ;; prepend dest to the front of the adjacency list. if nil, it'll be a single element
+             ;; prepend dest to the front of the adjacency list.
+             ;; if nil, it'll be a single element
              ;; otherwise it'll be a :: [b, c, d, ...]
              (update src (fn [existing] (cons dest existing)))
              (update dest (fn [existing] (cons src existing)))))
