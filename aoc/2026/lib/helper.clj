@@ -2,19 +2,25 @@
   (:require [clojure.java.shell :as shell]
             [puget.printer :as puget]))
 
-(def ^:dynamic *spy* true)
+(def ^:dynamic *spy-output* true)
 (def ^:dynamic *assert-expr-output* true)
 
 (defn ^:export spy
-  ([label x]   (when *spy* (println label x)) x)
-  ([label f x] (when *spy* (println label (f x))) x))
+  ([label x]   (when *spy-output* (println label x)) x)
+  ([label f x] (when *spy-output* (println label (f x))) x))
 
 ;; used to silence spy
 (defmacro ^:export without-spy [& body]
-  `(binding [*spy* false] ~@body))
+  `(binding [*spy-output* false] ~@body))
+
+(defmacro ^:export with-spy [& body]
+  `(binding [*spy-output* true] ~@body))
 
 (defmacro ^:export without-output [& body]
   `(binding [*assert-expr-output* false] ~@body))
+
+(defmacro ^:export with-output [& body]
+  `(binding [*assert-expr-output* true] ~@body))
 
 (defn terminal-width []
   (or (try
