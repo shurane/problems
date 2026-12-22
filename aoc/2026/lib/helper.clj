@@ -5,9 +5,38 @@
 (def ^:dynamic *spy-output* true)
 (def ^:dynamic *assert-expr-output* true)
 
+(defn terminal-width []
+  (or (try
+        (let [{:keys [exit out]} (shell/sh "sh" "-c" "stty size < /dev/tty")]
+          (when (zero? exit)
+            (some-> (second (re-seq #"\d+" out)) parse-long)))
+        (catch Exception _ nil))
+      (some-> (System/getenv "COLUMNS") parse-long)
+      80))
+
+(defn labeled-value [label value width]
+  (let [label (str label)
+        label (cond
+                (empty? label) ""
+                (Character/isWhitespace (.charAt label (dec (count label)))) label
+                :else (str label " "))]
+    (str label (with-out-str (puget/cprint value {:width width})))))
+
+(defn- print-spy-value [label value]
+  (when *spy-output*
+    (print (labeled-value label value (terminal-width)))))
+
 (defn ^:export spy
-  ([label x]   (when *spy-output* (println label x)) x)
-  ([label f x] (when *spy-output* (println label (f x))) x))
+  ([x]
+   (print-spy-value "" x)
+   x)
+  ([label x]
+   (print-spy-value label x)
+   x)
+  ([label f x]
+   (when *spy-output*
+     (print (labeled-value label (f x) (terminal-width))))
+   x))
 
 ;; used to silence spy
 (defmacro ^:export without-spy [& body]
@@ -22,22 +51,14 @@
 (defmacro ^:export with-output [& body]
   `(binding [*assert-expr-output* true] ~@body))
 
-(defn terminal-width []
-  (or (try
-        (let [{:keys [exit out]} (shell/sh "sh" "-c" "stty size < /dev/tty")]
-          (when (zero? exit)
-            (some-> (second (re-seq #"\d+" out)) parse-long)))
-        (catch Exception _ nil))
-      (some-> (System/getenv "COLUMNS") parse-long)
-      80))
-
 (defmacro ^:export assert-expr [[op actual expected :as form]]
   `(let [act# ~actual
          exp# ~expected]
      (assert (~op act# exp#)
              (let [width# (terminal-width)]
-               (str "Failed expression:\n" (with-out-str (puget/cprint '~form {:width width#}))
-                    "got\n" (with-out-str (puget/cprint act# {:width width#}))
-                    "expected\n" (with-out-str (puget/cprint exp# {:width width#})))))
+               (str "Failed expression:\n"
+                    (labeled-value "" '~form width#)
+                    (labeled-value "got\n" act# width#)
+                    (labeled-value "expected\n" exp# width#))))
      (when *assert-expr-output*
        act#)))

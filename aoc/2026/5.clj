@@ -101,6 +101,8 @@
         uniques-sum (reduce + uniques)]
     uniques-sum))
 
+;; (defn reachable)
+
 (h/without-output
   (assert-expr
     (= (calculate 0 [[:insert 1] [:multiply 2]] 2)
@@ -113,7 +115,7 @@
                  (#(str/split % #" "))
                  (map #(str/replace % #"^\[|\]$" ""))
                  (map parse-op))
-                 ;; (h/spy "result: "))
+                 ;; (h/spy "result:\n"))
         reachable-sum (calculate 0 ops 3)]
     reachable-sum))
 
