@@ -33,13 +33,14 @@
           0
           (digits-in-base x)))
 
-(assert-expr (= (digits-in-base 123) [1 2 3]))
-(assert-expr (= (digits-in-base 123 8) [1 7 3]))
-(assert-expr (= (octal-digits 123) 173))
-(assert-expr (= (octal-digits 173) 255))
-(assert-expr (= (replace-digits 0 0 4) 4))
-(assert-expr (= (replace-digits 123 2 9) 193))
-(assert-expr (= (replace-digits 123 1 9) 923))
+(h/without-output
+  (assert-expr (= (digits-in-base 123) [1 2 3]))
+  (assert-expr (= (digits-in-base 123 8) [1 7 3]))
+  (assert-expr (= (octal-digits 123) 173))
+  (assert-expr (= (octal-digits 173) 255))
+  (assert-expr (= (replace-digits 0 0 4) 4))
+  (assert-expr (= (replace-digits 123 2 9) 193))
+  (assert-expr (= (replace-digits 123 1 9) 923)))
 
 (defn apply-op ^long [^long value [op & args]]
   (case op
@@ -50,19 +51,21 @@
     :oct      (octal-digits value)
     :bksp     (quot value 10)))
 
-(assert-expr (= (apply-op 123 [:insert 1]) 1231))
-(assert-expr (= (apply-op 123 [:multiply 2]) 246))
-(assert-expr (= (apply-op 123 [:divide 10]) 12))
-(assert-expr (= (apply-op 123 [:replace 1 9]) 923))
-(assert-expr (= (apply-op 123 [:oct]) 173))
-(assert-expr (= (apply-op 123 [:bksp]) 12))
+(h/without-output
+  (assert-expr (= (apply-op 123 [:insert 1]) 1231))
+  (assert-expr (= (apply-op 123 [:multiply 2]) 246))
+  (assert-expr (= (apply-op 123 [:divide 10]) 12))
+  (assert-expr (= (apply-op 123 [:replace 1 9]) 923))
+  (assert-expr (= (apply-op 123 [:oct]) 173))
+  (assert-expr (= (apply-op 123 [:bksp]) 12)))
 
 (defn apply-ops ^long [^long value ops]
   (reduce apply-op value ops))
 
-(assert-expr (= (apply-ops 123 [[:insert 1] [:insert 1]]) 12311))
-(assert-expr (= (apply-ops 111 [[:multiply 2] [:multiply 2]]) 444))
-(assert-expr (= (apply-ops 111 [[:replace 1 9] [:replace 9 2]]) 222))
+(h/without-output
+  (assert-expr (= (apply-ops 123 [[:insert 1] [:insert 1]]) 12311))
+  (assert-expr (= (apply-ops 111 [[:multiply 2] [:multiply 2]]) 444))
+  (assert-expr (= (apply-ops 111 [[:replace 1 9] [:replace 9 2]]) 222)))
 
 ;; this is very similar to generating combinations in an iterative language
 ;; helper to help store each generated combination
@@ -79,16 +82,17 @@
 (defn generate-combinations [values k]
   (extend-combinations values k []))
 
-(assert-expr
-  (= (frequencies (generate-combinations [1 2] 2))
-     (frequencies
-       [[]
-        [1]
-        [2]
-        [1 1]
-        [1 2]
-        [2 1]
-        [2 2]])))
+(h/without-output
+  (assert-expr
+    (= (frequencies (generate-combinations [1 2] 2))
+       (frequencies
+         [[]
+          [1]
+          [2]
+          [1 1]
+          [1 2]
+          [2 1]
+          [2 2]]))))
 
 (defn calculate ^long [^long value ops k]
   (let [op-seqs (generate-combinations ops k)
@@ -97,9 +101,10 @@
         uniques-sum (reduce + uniques)]
     uniques-sum))
 
-(assert-expr
-  (= (calculate 0 [[:insert 1] [:multiply 2]] 2)
-     (reduce + [0 1 11 2])))
+(h/without-output
+  (assert-expr
+    (= (calculate 0 [[:insert 1] [:multiply 2]] 2)
+       (reduce + [0 1 11 2]))))
 
 (defn soln [line]
   (let [ops (->> line

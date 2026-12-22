@@ -3,6 +3,7 @@
             [puget.printer :as puget]))
 
 (def ^:dynamic *spy* true)
+(def ^:dynamic *assert-expr-output* true)
 
 (defn ^:export spy
   ([label x]   (when *spy* (println label x)) x)
@@ -11,6 +12,9 @@
 ;; used to silence spy
 (defmacro ^:export without-spy [& body]
   `(binding [*spy* false] ~@body))
+
+(defmacro ^:export without-output [& body]
+  `(binding [*assert-expr-output* false] ~@body))
 
 (defn terminal-width []
   (or (try
@@ -29,4 +33,5 @@
                (str "Failed expression:\n" (with-out-str (puget/cprint '~form {:width width#}))
                     "got\n" (with-out-str (puget/cprint act# {:width width#}))
                     "expected\n" (with-out-str (puget/cprint exp# {:width width#})))))
-     act#))
+     (when *assert-expr-output*
+       act#)))
