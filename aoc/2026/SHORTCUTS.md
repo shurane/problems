@@ -56,7 +56,8 @@
 ## LSP, Formatting, Comments & Diagnostics (`clojure-lsp` / Trouble)
 - `K` -> Hover docstring popup (`K` again to focus & scroll)
 - `gd` -> Go to definition
-- `gr` -> Find references
+- `gr` -> Find LSP references
+- `,fr` -> Find LSP references in the fzf-lua picker
 - `,rn` -> Rename symbol across project
 - `,ca` -> Code actions / refactorings (`thread-first/last`, `introduce-let`, `extract-function`, `cycle-coll`)
 - `,=` -> Format buffer (`cljfmt`)
