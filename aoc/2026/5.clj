@@ -42,6 +42,9 @@
   (assert-expr (= (replace-digits 123 2 9) 193))
   (assert-expr (= (replace-digits 123 1 9) 923)))
 
+;; TODO: consider constructors for operations, i.e.
+;; (defn insert-op [digit] [:insert digit])
+;; (defn multiply-op [factor] [:multiply factor])
 (defn apply-op ^long [^long value [op & args]]
   (case op
     :insert   (+ (* value 10) (first args))
@@ -58,6 +61,13 @@
   (assert-expr (= (apply-op 123 [:replace 1 9]) 923))
   (assert-expr (= (apply-op 123 [:oct]) 173))
   (assert-expr (= (apply-op 123 [:bksp]) 12)))
+
+(defn reachable-from [^long value ops]
+  (map #(apply-op value %) ops))
+
+(h/with-output
+  (assert-expr (= (reachable-from 1 [[:insert 1] [:multiply 2]]) [11 2]))
+  (assert-expr (= (reachable-from 1 [[:divide 10] [:replace 1 9]]) [0 9])))
 
 (defn apply-ops ^long [^long value ops]
   (reduce apply-op value ops))
@@ -101,7 +111,38 @@
         uniques-sum (reduce + uniques)]
     uniques-sum))
 
-;; (defn reachable)
+(defn reachable-values ^java.util.BitSet [init-values top ops]
+  (let [queue (into clojure.lang.PersistentQueue/EMPTY init-values)
+        seen (java.util.BitSet. (inc top))]
+       (doseq [value init-values]
+         (.set seen value))
+       (loop [queue queue
+              seen seen]
+         (if-not (empty? queue)
+           (let [current (peek queue)
+                 new-values (reduce
+                              (fn [new-values value]
+                                (if (or (not (<= 0 value top))
+                                        (.get seen value))
+                                  new-values
+                                  (do
+                                    (.set seen value)
+                                    (conj new-values value))))
+                              []
+                              (reachable-from current ops))
+                 remaining (into (pop queue) new-values)]
+             (recur remaining seen))
+           seen))))
+
+(h/without-output
+  (assert-expr
+    (= (reachable-values [0] 10 [[:insert 1] [:multiply 2]])
+       (doto (java.util.BitSet. 11)
+         (.set 0)
+         (.set 1)
+         (.set 2)
+         (.set 4)
+         (.set 8)))))
 
 (h/without-output
   (assert-expr
@@ -114,8 +155,8 @@
                  (str/trim)
                  (#(str/split % #" "))
                  (map #(str/replace % #"^\[|\]$" ""))
-                 (map parse-op))
-                 ;; (h/spy "result:\n"))
+                 (map parse-op)
+                 (h/spy "result:\n"))
         reachable-sum (calculate 0 ops 3)]
     reachable-sum))
 
