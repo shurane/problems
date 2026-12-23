@@ -52,28 +52,24 @@
     :oct      (octal-digits value)
     :bksp     (quot value 10)))
 
+(defn apply-ops ^long [^long value ops]
+  (reduce apply-op value ops))
+
+(defn reachable-from [^long value ops]
+  (map #(apply-op value %) ops))
+
 (h/without-output
   (assert-expr (= (apply-op 123 [:insert 1]) 1231))
   (assert-expr (= (apply-op 123 [:multiply 2]) 246))
   (assert-expr (= (apply-op 123 [:divide 10]) 12))
   (assert-expr (= (apply-op 123 [:replace 1 9]) 923))
   (assert-expr (= (apply-op 123 [:oct]) 173))
-  (assert-expr (= (apply-op 123 [:bksp]) 12)))
-
-(defn reachable-from [^long value ops]
-  (map #(apply-op value %) ops))
-
-(h/with-output
-  (assert-expr (= (reachable-from 1 [[:insert 1] [:multiply 2]]) [11 2]))
-  (assert-expr (= (reachable-from 1 [[:divide 10] [:replace 1 9]]) [0 9])))
-
-(defn apply-ops ^long [^long value ops]
-  (reduce apply-op value ops))
-
-(h/without-output
+  (assert-expr (= (apply-op 123 [:bksp]) 12))
   (assert-expr (= (apply-ops 123 [[:insert 1] [:insert 1]]) 12311))
   (assert-expr (= (apply-ops 111 [[:multiply 2] [:multiply 2]]) 444))
-  (assert-expr (= (apply-ops 111 [[:replace 1 9] [:replace 9 2]]) 222)))
+  (assert-expr (= (apply-ops 111 [[:replace 1 9] [:replace 9 2]]) 222))
+  (assert-expr (= (reachable-from 1 [[:insert 1] [:multiply 2]]) [11 2]))
+  (assert-expr (= (reachable-from 1 [[:divide 10] [:replace 1 9]]) [0 9])))
 
 ;; this is very similar to generating combinations in an iterative language
 ;; helper to help store each generated combination
@@ -119,8 +115,7 @@
         seen (java.util.BitSet. (inc top))]
        (doseq [value init-values]
          (.set seen value))
-       (loop [queue queue
-              seen seen]
+       (loop [queue queue]
          (if-not (empty? queue)
            (let [current (peek queue)
                  remaining (pop queue)
@@ -134,7 +129,7 @@
                                        (conj new-values value))))
                                  remaining
                                  (reachable-from current ops))]
-             (recur remaining+more seen))
+             (recur remaining+more))
            seen))))
 
 (h/without-output
