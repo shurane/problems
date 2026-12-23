@@ -10,32 +10,46 @@
     #"oct" [:oct]
     #"bksp" [:bksp]))
 
-(defn digits-in-base
-  ([x] (digits-in-base x 10))
+(defn get-digits
+ ([x] (get-digits x 10))
+ ([x base]
+  (if (zero? x)
+   [0]
+   (loop [x x digits []]
+     (if (zero? x)
+       digits
+       (recur (quot x base)
+              (conj digits (mod x base))))))))
+
+(defn get-digits-in-place
+  ([x] (get-digits-in-place x 10))
   ([x base]
    (if (zero? x)
-    [0]
-    (loop [x x digits []]
-      (if (zero? x)
-        (rseq digits)
-        (recur (quot x base)
-               (conj digits (mod x base))))))))
+     (list 0)
+     (map #(mod % base)
+       (take-while pos? (iterate #(quot % base) x))))))
 
 (defn octal-digits ^long [^long x]
-  (reduce (fn [acc digit]
-           (+ (* 10 acc) digit))
-          0
-          (digits-in-base x 8)))
+  (first
+    (reduce (fn [[result place] digit]
+              [(+ result (* digit place))
+               (* place 10)])
+            [0 1]
+            (get-digits x 8))))
 
 (defn replace-digits ^long [^long x ^long a ^long b]
-  (reduce (fn [acc digit]
-            (+ (* 10 acc) (if (= digit a) b digit)))
-          0
-          (digits-in-base x)))
+  (first
+    (reduce (fn [[result place] digit]
+              [(+ result (* (if (= digit a) b digit) place))
+               (* place 10)])
+            [0 1]
+            (get-digits x))))
 
 (h/without-output
-  (assert-expr (= (digits-in-base 123) [1 2 3]))
-  (assert-expr (= (digits-in-base 123 8) [1 7 3]))
+  (assert-expr (= (get-digits 123) [1 2 3]))
+  (assert-expr (= (get-digits 123 8) [1 7 3]))
+  (assert-expr (= (get-digits-in-place 123) (rseq [1 2 3])))
+  (assert-expr (= (get-digits-in-place 123 8) (rseq [1 7 3])))
   (assert-expr (= (octal-digits 123) 173))
   (assert-expr (= (octal-digits 173) 255))
   (assert-expr (= (replace-digits 0 0 4) 4))
