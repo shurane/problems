@@ -153,11 +153,13 @@
                  (str/trim)
                  (#(str/split % #" "))
                  (map #(str/replace % #"^\[|\]$" ""))
-                 (map parse-op)
-                 (h/spy "result:\n"))
+                 (map parse-op))
+                 ;; (h/spy "result:\n"))
         reachable-3-steps-sum (calculate 0 ops 3)
         reachable-all-sum (reduce + (bitset-values (reachable-values [0] 9999 ops)))]
     [reachable-3-steps-sum reachable-all-sum]))
 
-(soln "[9] [*9] [/2] [1->9] [oct] [bksp]")
+(assert-expr (= (soln "[9] [*9] [/2] [1->9] [oct] [bksp]")
+                [4268 35332647]))
+
 (soln (slurp "5.in"))
