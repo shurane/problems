@@ -111,6 +111,11 @@
         uniques-sum (reduce + uniques)]
     uniques-sum))
 
+(h/without-output
+  (assert-expr
+    (= (calculate 0 [[:insert 1] [:multiply 2]] 2)
+       (reduce + [0 1 11 2]))))
+
 (defn reachable-values ^java.util.BitSet [init-values top ops]
   (let [queue (into clojure.lang.PersistentQueue/EMPTY init-values)
         seen (java.util.BitSet. (inc top))]
@@ -144,10 +149,10 @@
          (.set 4)
          (.set 8)))))
 
-(h/without-output
-  (assert-expr
-    (= (calculate 0 [[:insert 1] [:multiply 2]] 2)
-       (reduce + [0 1 11 2]))))
+(defn bitset-values [^java.util.BitSet bitset]
+  (for [i (range (.length bitset))
+        :when (.get bitset i)]
+       i))
 
 (defn soln [line]
   (let [ops (->> line
@@ -157,8 +162,9 @@
                  (map #(str/replace % #"^\[|\]$" ""))
                  (map parse-op)
                  (h/spy "result:\n"))
-        reachable-sum (calculate 0 ops 3)]
-    reachable-sum))
+        reachable-3-steps-sum (calculate 0 ops 3)
+        reachable-all-sum (reduce + (bitset-values (reachable-values [0] 9999 ops)))]
+    [reachable-3-steps-sum reachable-all-sum]))
 
 (soln "[9] [*9] [/2] [1->9] [oct] [bksp]")
 (soln (slurp "5.in"))
