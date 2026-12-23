@@ -125,18 +125,18 @@
               seen seen]
          (if-not (empty? queue)
            (let [current (peek queue)
-                 new-values (reduce
-                              (fn [new-values value]
-                                (if (or (not (<= 0 value top))
-                                        (.get seen value))
-                                  new-values
-                                  (do
-                                    (.set seen value)
-                                    (conj new-values value))))
-                              []
-                              (reachable-from current ops))
-                 remaining (into (pop queue) new-values)]
-             (recur remaining seen))
+                 remaining (pop queue)
+                 remaining+more (reduce
+                                 (fn [new-values value]
+                                   (if (or (not (<= 0 value top))
+                                           (.get seen value))
+                                     new-values
+                                     (do
+                                       (.set seen value)
+                                       (conj new-values value))))
+                                 remaining
+                                 (reachable-from current ops))]
+             (recur remaining+more seen))
            seen))))
 
 (h/without-output
