@@ -10,25 +10,6 @@
     #"oct" [:oct]
     #"bksp" [:bksp]))
 
-(defn get-digits
- ([x] (get-digits x 10))
- ([x base]
-  (if (zero? x)
-   [0]
-   (loop [x x digits []]
-     (if (zero? x)
-       digits
-       (recur (quot x base)
-              (conj digits (mod x base))))))))
-
-(defn get-digits-in-place
-  ([x] (get-digits-in-place x 10))
-  ([x base]
-   (if (zero? x)
-     (list 0)
-     (map #(mod % base)
-       (take-while pos? (iterate #(quot % base) x))))))
-
 ;; takes a number, gets all the digits in reverse in `base`, and applies a function to each digit
 ;; then returns the result. skips intermediate vector allocation and recursion with loop/recur
 (defn transform-digits [x base transform]
@@ -51,10 +32,6 @@
   (transform-digits x 10 #(if (= % a) b %)))
 
 (h/without-output
-  (assert-expr (= (get-digits 123) (rseq [1 2 3])))
-  (assert-expr (= (get-digits 123 8) (rseq [1 7 3])))
-  (assert-expr (= (get-digits-in-place 123) (rseq [1 2 3])))
-  (assert-expr (= (get-digits-in-place 123 8) (rseq [1 7 3])))
   (assert-expr (= (transform-digits 123 10 identity) 123))
   (assert-expr (= (transform-digits 123 8 identity) 173))
   (assert-expr (= (octal-digits 123) 173))
