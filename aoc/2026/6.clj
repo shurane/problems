@@ -101,7 +101,6 @@
            [next-corner next-seen] (next-diagonal-step graph corner seen)]
        (recur next-corner next-seen diagonal)))))
 
-
 (defn find-center [graph]
   (let [corner-entry (first (filter #(= (count (val %)) 2) graph))
         corner (key corner-entry)
@@ -109,6 +108,7 @@
         center (nth diagonal (quot (count diagonal) 2))]
       (h/cprintln "corner:" corner "diagonal: " diagonal "center: " center)
       center))
+
 (defn soln [s]
   (->> s
     parse
