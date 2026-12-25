@@ -20,7 +20,17 @@
                 (empty? label) ""
                 (Character/isWhitespace (.charAt label (dec (count label)))) label
                 :else (str label " "))]
-    (str label (with-out-str (puget/cprint value {:width width})))))
+    (str label (puget/cprint-str value {:width width}) "\n")))
+
+(defn ^:export cprintln-opts [opts & values]
+  (apply println (map (fn [value]
+                        (if (string? value)
+                          value
+                          (puget/cprint-str value opts)))
+                      values)))
+
+(defn ^:export cprintln [& values]
+  (apply cprintln-opts {:width (terminal-width)} values))
 
 (defn- print-spy-value [label value]
   (when *spy-output*
