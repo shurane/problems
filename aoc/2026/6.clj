@@ -83,8 +83,8 @@
         [a b] (filter (comp not seen) neighbors) ;; find edges a and b that this corner is connected to
         next-seen (conj seen a b corner)
         next-neighbors (set/intersection
-                         (set (get graph a))
-                         (set (get graph b)))
+                         (get graph a)
+                         (get graph b))
         next-neighbors-without-seen (set/difference next-neighbors next-seen)
         next-corner (first next-neighbors-without-seen)]
     #_(h/cprintln "traversing:" a b "next seen:" next-seen "next corner:" next-corner)
@@ -107,15 +107,16 @@
     (->> corner
          first
          (h/spy "corner: ")
-         (traverse-diagonal graph))))
+         (traverse-diagonal graph)
+         (h/spy "diagonal: "))))
 
 (defn soln [s]
   (->> s
     parse
     one-to-many-to-pairs
     make-adjacency-list
-    ;; (h/spy "graph:\n")
+    #_(h/spy "graph:\n")
     find-center))
 
 (soln example-1)
-;; (soln (slurp "6.in"))
+(soln (slurp "6.in"))
