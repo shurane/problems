@@ -103,13 +103,12 @@
 
 
 (defn find-center [graph]
-  (let [corner (first (filter #(= (count (val %)) 2) graph))]
-    (->> corner
-         first
-         (h/spy "corner: ")
-         (traverse-diagonal graph)
-         (h/spy "diagonal: "))))
-
+  (let [corner-entry (first (filter #(= (count (val %)) 2) graph))
+        corner (key corner-entry)
+        diagonal (traverse-diagonal graph corner)
+        center (nth diagonal (quot (count diagonal) 2))]
+      (h/cprintln "corner:" corner "diagonal: " diagonal "center: " center)
+      center))
 (defn soln [s]
   (->> s
     parse
