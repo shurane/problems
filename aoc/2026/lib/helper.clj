@@ -1,51 +1,35 @@
 (ns helper
-  (:require [clojure.java.shell :as shell]
-            [puget.printer :as puget]))
+  (:require [linewrap :as linewrap]))
 
 (def ^:dynamic *spy-output* true)
 (def ^:dynamic *assert-expr-output* true)
 
-(defn terminal-width []
-  (or (try
-        (let [{:keys [exit out]} (shell/sh "sh" "-c" "stty size < /dev/tty")]
-          (when (zero? exit)
-            (some-> (second (re-seq #"\d+" out)) parse-long)))
-        (catch Exception _ nil))
-      (some-> (System/getenv "COLUMNS") parse-long)
-      80))
-
 (defn labeled-value [label value width]
-  (let [label (str label)
-        label (cond
-                (empty? label) ""
-                (Character/isWhitespace (.charAt label (dec (count label)))) label
-                :else (str label " "))]
-    (str label (puget/cprint-str value {:width width}) "\n")))
+  (str (linewrap/render-labeled-value label value {:width width :wrap? false}) "\n"))
 
 (defn ^:export cprintln-opts [opts & values]
-  (apply println (map (fn [value]
-                        (if (string? value)
-                          value
-                          (puget/cprint-str value opts)))
-                      values)))
+  (println (linewrap/render-values values opts)))
 
 (defn ^:export cprintln [& values]
-  (apply cprintln-opts {:width (terminal-width)} values))
+  (apply cprintln-opts {} values))
 
-(defn- print-spy-value [label value]
+(defn- print-spy-value [opts label value]
   (when *spy-output*
-    (print (labeled-value label value (terminal-width)))))
+    (println (linewrap/render-labeled-value label value opts))))
+
+(defn ^:export spy-opts [opts label value]
+  (print-spy-value opts label value)
+  value)
 
 (defn ^:export spy
   ([x]
-   (print-spy-value "" x)
+   (print-spy-value {} "" x)
    x)
   ([label x]
-   (print-spy-value label x)
+   (print-spy-value {} label x)
    x)
   ([label f x]
-   (when *spy-output*
-     (print (labeled-value label (f x) (terminal-width))))
+   (print-spy-value {} label (f x))
    x))
 
 ;; used to silence spy
@@ -65,7 +49,7 @@
   `(let [act# ~actual
          exp# ~expected]
      (assert (~op act# exp#)
-             (let [width# (terminal-width)]
+             (let [width# (linewrap/terminal-width)]
                (str "Failed expression:\n"
                     (labeled-value "" '~form width#)
                     (labeled-value "got\n" act# width#)
